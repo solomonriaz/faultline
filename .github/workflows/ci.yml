@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --check
+      - name: Run Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Run unit and integration tests
+        run: cargo test
+      - name: Run deterministic chaos fuzz campaign
+        run: cargo run --release -- fuzz --seeds 40 --faults heavy
+      - name: Verify protocol ablation bug detection
+        run: cargo run --release -- verify-bug
+      - name: Verify standalone trace explorer generation
+        run: cargo run --release -- demo --out /tmp/faultline-demo.html

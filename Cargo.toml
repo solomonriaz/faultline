@@ -1,0 +1,22 @@
+[package]
+name = "faultline"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Deterministic Raft consensus simulator, WAL crash-recovery engine, Wing-Gong linearizability checker, and interactive trace explorer"
+license = "MIT"
+repository = "https://github.com/solomonriaz/faultline"
+keywords = ["raft", "consensus", "simulation", "linearizability", "testing"]
+categories = ["simulation", "development-tools::testing"]
+
+[lib]
+name = "faultline"
+path = "src/lib.rs"
+
+[[bin]]
+name = "faultline"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
