@@ -4,11 +4,13 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-zero%20dependencies-orange.svg)](Cargo.toml)
 
-**A deterministic distributed Raft KV store, fault-injection simulator, Wing-Gong linearizability verifier, and interactive time-travel trace debugger — written in zero-dependency pure `std` Rust.**
+**A Raft key-value store in Rust, tested by simulating crashes and network failures.**
 
-Inspired by FoundationDB, TigerBeetle, Antithesis, and Jepsen/Porcupine, `faultline` replaces flaky sleeps and Docker chaos setups with a single-threaded, seed-reproducible discrete-event kernel that simulates network partitions, dropped/reordered/bit-flipped RPCs, clock drift, gray failures, and power-loss WAL torn writes at **~115k events/sec** — proving five formal invariants on every tick and catching real consensus bugs via intentional ablation tests.
+Bugs in distributed systems depend on timing, so they are hard to reproduce. Here the whole cluster runs in one thread from a single seed, and the same seed always gives the same run. The simulator cuts networks, drops and corrupts messages, slows nodes down and crashes them in the middle of a write. It checks five safety rules on every tick, at about 115k events per second.
 
-**[Interactive Trace Explorer (`docs/demo.html`)](docs/demo.html)** — open directly in any browser (zero build step, zero external assets).
+To check the checker, two safety features can be switched off, and it catches the bug both times. There are no dependencies outside Rust's standard library.
+
+To step through a run, download [`docs/demo.html`](docs/demo.html) and open it in a browser.
 
 ## Architecture
 
