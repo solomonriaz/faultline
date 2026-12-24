@@ -1591,15 +1591,16 @@ impl RaftNode {
 
             self.snapshot_index = last_included_index;
             self.snapshot_term = last_included_term;
-            self.kv = new_kv.clone();
-            self.sessions = new_sessions.clone();
+            // A late snapshot may be behind what is applied here. It must not undo that.
+            if self.last_applied < last_included_index {
+                self.kv = new_kv.clone();
+                self.sessions = new_sessions.clone();
+                self.last_applied = last_included_index;
+            }
             self.snapshot_kv_cache = new_kv;
             self.snapshot_sessions_cache = new_sessions;
             if self.commit_index < last_included_index {
                 self.commit_index = last_included_index;
-            }
-            if self.last_applied < last_included_index {
-                self.last_applied = last_included_index;
             }
             self.compact_wal();
 
@@ -1607,7 +1608,7 @@ impl RaftNode {
                 node: self.id,
                 last_included_index,
                 last_included_term,
-                key_count: self.kv.len(),
+                key_count: self.snapshot_kv_cache.len(),
             });
         }
 
