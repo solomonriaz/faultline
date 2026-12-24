@@ -331,3 +331,51 @@ fn ablation_tests_prove_read_index_and_idempotency_prevent_real_bugs() {
     assert!(dup.safe_result.linearizability.is_linearizable());
     assert!(!dup.buggy_result.linearizability.is_linearizable());
 }
+
+#[test]
+fn late_snapshot_does_not_undo_applied_writes() {
+    let (mut nodes, mut rng) = make_cluster(3, false, 100);
+    let node = &mut nodes[1];
+    let entries: Vec<LogEntry> = (1..=3)
+        .map(|i| LogEntry {
+            index: i,
+            term: 1,
+            client_id: 42,
+            seq: i,
+            command: Command::Put {
+                key: format!("k{i}"),
+                value: format!("v{i}"),
+            },
+        })
+        .collect();
+    let append = RpcPayload::AppendEntriesRequest {
+        term: 1,
+        leader_id: 0,
+        prev_log_index: 0,
+        prev_log_term: 0,
+        entries,
+        leader_commit: 3,
+    };
+    node.handle_rpc(0, append, 10, &mut rng);
+    assert_eq!(node.last_applied, 3);
+
+    // A snapshot that was sent earlier, or whose follower was believed to lag, arrives now.
+    let snapshot = RpcPayload::InstallSnapshotRequest {
+        term: 1,
+        leader_id: 0,
+        last_included_index: 1,
+        last_included_term: 1,
+        kv_state: vec![("k1".to_string(), "v1".to_string())],
+        sessions: vec![(42, 1, KvResult::PutOk)],
+    };
+    node.handle_rpc(0, snapshot, 20, &mut rng);
+    assert_eq!(node.snapshot_index, 1);
+    assert_eq!(node.last_applied, 3);
+    assert_eq!(node.kv.len(), 3);
+    assert_eq!(node.sessions[&42].last_seq, 3);
+
+    // The disk holds the snapshot and the two entries after it.
+    node.recover_from_wal(30, &mut rng);
+    assert_eq!(node.kv.len(), 1);
+    assert_eq!(node.entries.len(), 2);
+}
