@@ -454,27 +454,27 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
 <title>faultline — Deterministic Raft Trace Explorer</title>
 <style>
   :root {
-    --bg: #080a0f;
-    --surface: #0f131b;
-    --surface-2: #151b26;
-    --surface-3: #1c2433;
-    --border: rgba(148, 163, 184, 0.14);
-    --border-strong: rgba(148, 163, 184, 0.28);
-    --text: #e6edf7;
-    --muted: #8a97ae;
-    --dim: #5d6980;
-    --rv: #a78bfa;
-    --pv: #38bdf8;
-    --ae: #34d399;
-    --snap: #fbbf24;
-    --ri: #22d3ee;
-    --drop: #f87171;
-    --corrupt: #fb7185;
-    --pass: #10b981;
-    --fail: #ef4444;
-    --warn: #f59e0b;
-    --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --bg: #f6f6f3;
+    --surface: #ffffff;
+    --surface-2: #f1f1ed;
+    --surface-3: #e5e5df;
+    --border: rgba(40, 44, 48, 0.14);
+    --border-strong: rgba(40, 44, 48, 0.28);
+    --text: #1d1f21;
+    --muted: #5c6064;
+    --dim: #6f7377;
+    --rv: #b4561f;
+    --pv: #2f6690;
+    --ae: #3c7a4b;
+    --snap: #b08900;
+    --ri: #4f7f8f;
+    --drop: #b3362b;
+    --corrupt: #8c2f5c;
+    --pass: #3c7a4b;
+    --fail: #b3362b;
+    --warn: #b08900;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -483,9 +483,6 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
     -webkit-font-smoothing: antialiased;
   }
   body {
-    background-image:
-      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
-      radial-gradient(ellipse 55% 40% at 90% 10%, rgba(167, 139, 250, 0.07), transparent 60%);
     min-height: 100vh;
   }
   .shell { max-width: 1520px; margin: 0 auto; padding: 16px 20px 40px; }
@@ -496,20 +493,20 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
     gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
   }
   .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-title { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+  .brand-title { font-weight: 600; font-size: 16px; letter-spacing: -0.02em; }
   .brand-sub { color: var(--muted); font-size: 11px; font-family: var(--mono); }
   .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .scenario-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
   .tab-btn, .action-btn {
     border: 1px solid var(--border); background: var(--surface); color: var(--muted);
     padding: 6px 11px; border-radius: 7px; font-size: 12px; cursor: pointer;
-    font-family: var(--sans); transition: all 140ms ease; display: inline-flex;
+    font-family: var(--sans); transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease; display: inline-flex;
     align-items: center; gap: 6px;
   }
   .tab-btn:hover, .action-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
   .tab-btn.active {
-    color: #fff; background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(167,139,250,0.18));
-    border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 0 0 1px rgba(56,189,248,0.15) inset;
+    color: var(--text); background: var(--surface-3);
+    border-color: var(--border-strong);
   }
   .action-btn { font-family: var(--mono); font-size: 11px; }
   .hidden-input { display: none; }
@@ -517,20 +514,20 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
   /* Summary Banner */
   .banner {
     margin-top: 14px; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 11px; padding: 14px 16px; display: flex; flex-wrap: wrap;
+    border-radius: 6px; padding: 14px 16px; display: flex; flex-wrap: wrap;
     align-items: center; justify-content: space-between; gap: 14px;
   }
-  .banner-info h1 { margin: 0 0 4px; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+  .banner-info h1 { margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
   .banner-info p { margin: 0; color: var(--muted); max-width: 780px; font-size: 12.5px; }
   .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .pill {
-    font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 4px;
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
     white-space: nowrap;
   }
-  .pill.pass { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
-  .pill.fail { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
-  .pill.warn { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
+  .pill.pass { background: rgba(60, 122, 75, 0.14); border-color: rgba(60, 122, 75, 0.45); color: #2c6139; }
+  .pill.fail { background: rgba(179, 54, 43, 0.16); border-color: rgba(179, 54, 43, 0.5); color: #9b2c22; }
+  .pill.warn { background: rgba(176, 137, 0, 0.12); border-color: rgba(176, 137, 0, 0.4); color: #745a00; }
   .pill.muted { color: var(--muted); }
 
   /* Metrics Grid */
@@ -539,28 +536,28 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
     gap: 8px;
   }
   .metric {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
     padding: 9px 12px;
   }
-  .metric .k { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; }
-  .metric .v { font-family: var(--mono); font-size: 17px; font-weight: 650; margin-top: 2px; }
+  .metric .k { color: var(--muted); font-size: 10.5px;  }
+  .metric .v { font-family: var(--mono); font-size: 17px; font-weight: 600; margin-top: 2px; }
   .metric .s { color: var(--dim); font-family: var(--mono); font-size: 10.5px; }
 
   /* Panel */
   .panel {
     margin-top: 14px; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 11px; overflow: hidden;
+    border-radius: 6px; overflow: hidden;
   }
   .panel-head {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 10px 14px; background: rgba(21, 27, 38, 0.72);
+    gap: 10px; padding: 10px 14px; background: rgba(241, 241, 237, 0.72);
     border-bottom: 1px solid var(--border);
   }
   .panel-title {
-    font-weight: 650; font-size: 12.5px; letter-spacing: 0.01em;
+    font-weight: 600; font-size: 12.5px; letter-spacing: 0.01em;
     display: flex; align-items: center; gap: 8px;
   }
-  .dot-accent { width: 8px; height: 8px; border-radius: 50%; background: var(--pv); box-shadow: 0 0 8px var(--pv); }
+  .dot-accent { width: 8px; height: 8px; border-radius: 50%; background: var(--pv); }
 
   /* Filter Chips */
   .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
@@ -568,7 +565,7 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
     display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono);
     font-size: 10.5px; padding: 3px 8px; border-radius: 6px; cursor: pointer;
     border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
-    user-select: none; transition: all 120ms ease;
+    user-select: none; transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
   }
   .chip .swatch { width: 7px; height: 7px; border-radius: 50%; opacity: 0.45; }
   .chip.on { color: var(--text); border-color: var(--border-strong); background: var(--surface-3); }
@@ -577,7 +574,7 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
   .zoom-box input[type="range"] { width: 86px; accent-color: var(--pv); }
 
   /* Swimlane */
-  .svg-scroll { overflow-x: auto; overflow-y: hidden; background: #0a0d14; position: relative; }
+  .svg-scroll { overflow-x: auto; overflow-y: hidden; background: #fbfbf9; position: relative; }
   svg { display: block; }
   .rpc-arc { cursor: pointer; transition: opacity 100ms ease, stroke-width 100ms ease; }
   .rpc-arc:hover { opacity: 1 !important; stroke-width: 2.6 !important; }
@@ -595,10 +592,10 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
   .ctrl-btn {
     border: 1px solid var(--border); background: var(--surface); color: var(--text);
     padding: 5px 9px; border-radius: 6px; font-family: var(--mono); font-size: 11px;
-    cursor: pointer; transition: all 120ms ease;
+    cursor: pointer; transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
   }
   .ctrl-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
-  .ctrl-btn.primary { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
+  .ctrl-btn.primary { background: rgba(47, 102, 144, 0.2); border-color: rgba(47, 102, 144, 0.55); color: #24506f; }
   .ctrl-btn.jump { color: var(--muted); font-size: 10.5px; }
   .ctrl-btn.jump:hover { color: var(--text); }
   .time-readout { font-family: var(--mono); font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 10px; }
@@ -608,7 +605,7 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
   .tick-mark { position: absolute; top: 0; width: 2px; height: 6px; border-radius: 1px; transform: translateX(-1px); opacity: 0.85; }
   .caption-line {
     font-family: var(--mono); font-size: 11.5px; color: var(--muted);
-    background: #0b0e15; border: 1px solid var(--border); border-radius: 6px;
+    background: #fbfbf9; border: 1px solid var(--border); border-radius: 6px;
     padding: 5px 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
@@ -618,37 +615,37 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
     gap: 10px; padding: 14px;
   }
   .node-card {
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
     padding: 10px 12px; transition: border-color 140ms ease, box-shadow 140ms ease;
   }
-  .node-card.leader { border-color: rgba(52, 211, 153, 0.55); box-shadow: 0 0 0 1px rgba(52,211,153,0.14) inset; }
-  .node-card.candidate { border-color: rgba(167, 139, 250, 0.55); }
-  .node-card.crashed { border-color: rgba(248, 113, 113, 0.45); background: rgba(40, 15, 20, 0.45); opacity: 0.86; }
+  .node-card.leader { border-color: rgba(60, 122, 75, 0.55); }
+  .node-card.candidate { border-color: rgba(180, 86, 31, 0.55); }
+  .node-card.crashed { border-color: rgba(179, 54, 43, 0.45); background: rgba(179, 54, 43, 0.05); opacity: 0.86; }
   .node-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .node-name { font-family: var(--mono); font-weight: 700; font-size: 13px; }
+  .node-name { font-family: var(--mono); font-weight: 600; font-size: 13px; }
   .role-badge {
-    font-family: var(--mono); font-size: 10px; font-weight: 650; text-transform: uppercase;
-    padding: 2px 7px; border-radius: 999px; letter-spacing: 0.04em;
+    font-family: var(--mono); font-size: 10px; font-weight: 600; 
+    padding: 2px 7px; border-radius: 4px; letter-spacing: 0.04em;
   }
-  .role-leader { background: rgba(52,211,153,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
-  .role-candidate { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.45); }
-  .role-follower { background: rgba(148,163,184,0.12); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.28); }
-  .role-crashed { background: rgba(248,113,113,0.2); color: #fca5a5; border: 1px solid rgba(248,113,113,0.5); }
+  .role-leader { background: rgba(60, 122, 75,0.18); color: #2c6139; border: 1px solid rgba(60, 122, 75,0.45); }
+  .role-candidate { background: rgba(180, 86, 31,0.18); color: #8f4418; border: 1px solid rgba(180, 86, 31,0.45); }
+  .role-follower { background: rgba(40, 44, 48,0.12); color: #44484c; border: 1px solid rgba(40, 44, 48,0.28); }
+  .role-crashed { background: rgba(179, 54, 43,0.2); color: #9b2c22; border: 1px solid rgba(179, 54, 43,0.5); }
   .node-stats {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
     font-family: var(--mono); font-size: 10.5px; margin-bottom: 8px;
   }
-  .ns-cell { background: #0c1018; border: 1px solid rgba(148,163,184,0.08); border-radius: 5px; padding: 3px 6px; }
+  .ns-cell { background: #fbfbf9; border: 1px solid rgba(40, 44, 48,0.08); border-radius: 5px; padding: 3px 6px; }
   .ns-cell span { display: block; color: var(--dim); font-size: 9.5px; }
   .ns-cell b { color: var(--text); font-weight: 600; }
   .quorum-row { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 10px; margin-bottom: 7px; color: var(--muted); }
   .peer-dots { display: inline-flex; gap: 3px; }
-  .peer-dot { width: 10px; height: 10px; border-radius: 3px; font-size: 7px; line-height: 10px; text-align: center; background: rgba(148,163,184,0.15); color: var(--dim); }
-  .peer-dot.ok { background: rgba(52,211,153,0.28); color: #a7f3d0; }
+  .peer-dot { width: 10px; height: 10px; border-radius: 3px; font-size: 7px; line-height: 10px; text-align: center; background: rgba(40, 44, 48,0.15); color: var(--dim); }
+  .peer-dot.ok { background: rgba(60, 122, 75,0.28); color: #2c6139; }
   .kv-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-  .kv-chip { font-family: var(--mono); font-size: 10px; background: #0a0e16; border: 1px solid var(--border); border-radius: 4px; padding: 2px 5px; color: #cbd5e1; }
+  .kv-chip { font-family: var(--mono); font-size: 10px; background: #fbfbf9; border: 1px solid var(--border); border-radius: 4px; padding: 2px 5px; color: #44484c; }
   .kv-chip b { color: var(--pv); font-weight: 600; }
-  .slow-tag { font-family: var(--mono); font-size: 9.5px; color: #fde68a; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.4); border-radius: 4px; padding: 1px 4px; margin-left: 4px; }
+  .slow-tag { font-family: var(--mono); font-size: 9.5px; color: #745a00; background: rgba(176, 137, 0,0.16); border: 1px solid rgba(176, 137, 0,0.4); border-radius: 4px; padding: 1px 4px; margin-left: 4px; }
 
   /* Two-column lower section */
   .split-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; margin-top: 14px; }
@@ -656,16 +653,16 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
   .split-2 .panel { margin-top: 0; }
   .inspector-body { padding: 12px 14px; font-family: var(--mono); font-size: 11.5px; }
   .kv-table { width: 100%; border-collapse: collapse; }
-  .kv-table td { padding: 4px 6px; border-bottom: 1px solid rgba(148,163,184,0.08); vertical-align: top; }
+  .kv-table td { padding: 4px 6px; border-bottom: 1px solid rgba(40, 44, 48,0.08); vertical-align: top; }
   .kv-table td:first-child { color: var(--muted); width: 140px; }
   .ev-log { max-height: 280px; overflow-y: auto; font-family: var(--mono); font-size: 11px; }
   .ev-row {
     display: grid; grid-template-columns: 58px 104px 1fr; gap: 8px;
-    padding: 5px 12px; border-bottom: 1px solid rgba(148,163,184,0.07);
+    padding: 5px 12px; border-bottom: 1px solid rgba(40, 44, 48,0.07);
     cursor: pointer; align-items: center;
   }
   .ev-row:hover { background: var(--surface-2); }
-  .ev-row.active { background: rgba(56,189,248,0.12); border-left: 2px solid var(--pv); }
+  .ev-row.active { background: rgba(47, 102, 144,0.12); border-left: 2px solid var(--pv); }
   .ev-t { color: var(--dim); }
   .ev-kind { font-weight: 600; }
   .ev-msg { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -675,8 +672,8 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
     padding: 9px 14px; font-family: var(--mono); font-size: 11.5px;
     border-bottom: 1px solid var(--border);
   }
-  .lin-banner.ok { background: rgba(16,185,129,0.09); color: #6ee7b7; }
-  .lin-banner.bad { background: rgba(239,68,68,0.12); color: #fca5a5; }
+  .lin-banner.ok { background: rgba(60, 122, 75,0.09); color: #2c6139; }
+  .lin-banner.bad { background: rgba(179, 54, 43,0.12); color: #9b2c22; }
   .lin-op { cursor: pointer; }
   .lin-op:hover rect { stroke-width: 1.8; }
 
@@ -688,7 +685,7 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
     padding: 8px 10px; font-family: var(--mono); font-size: 11px; color: var(--text);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); backdrop-filter: blur(8px);
   }
-  #tooltip .tt-title { font-weight: 700; margin-bottom: 3px; }
+  #tooltip .tt-title { font-weight: 600; margin-bottom: 3px; }
   #tooltip .tt-row { color: var(--muted); }
   footer {
     margin-top: 20px; text-align: center; color: var(--dim);
@@ -701,14 +698,14 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
   <header>
     <div class="brand">
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="2" y="2" width="28" height="28" rx="7" fill="#111827" stroke="#38bdf8" stroke-opacity="0.45"/>
-        <path d="M5 17 L11 17 L14 9 L18 23 L21 15 L27 15" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="14" cy="9" r="2.2" fill="#a78bfa"/>
-        <circle cx="18" cy="23" r="2.2" fill="#f87171"/>
+        <rect x="2" y="2" width="28" height="28" rx="7" fill="#ffffff" stroke="#2f6690" stroke-opacity="0.45"/>
+        <path d="M5 17 L11 17 L14 9 L18 23 L21 15 L27 15" fill="none" stroke="#2f6690" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="14" cy="9" r="2.2" fill="#b4561f"/>
+        <circle cx="18" cy="23" r="2.2" fill="#b3362b"/>
       </svg>
       <div>
         <div class="brand-title">faultline</div>
-        <div class="brand-sub">deterministic raft simulator &amp; trace explorer · offline</div>
+        <div class="brand-sub">Raft simulator and trace viewer</div>
       </div>
     </div>
     <div class="top-actions">
@@ -731,7 +728,7 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
 
   <section class="panel">
     <div class="panel-head">
-      <div class="panel-title"><span class="dot-accent"></span>Space-Time Swimlane Diagram</div>
+      <div class="panel-title"><span class="dot-accent"></span>Messages over time</div>
       <div class="filters" id="filter-chips"></div>
     </div>
     <div class="svg-scroll" id="swimlane-scroll">
@@ -773,7 +770,7 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
 
   <section class="panel">
     <div class="panel-head">
-      <div class="panel-title"><span class="dot-accent" style="background:var(--ae);box-shadow:0 0 8px var(--ae)"></span>Time-Travel Cluster State</div>
+      <div class="panel-title"><span class="dot-accent" style="background:var(--ae)"></span>Cluster state at this moment</div>
       <span id="cluster-quorum-label" class="pill muted"></span>
     </div>
     <div class="nodes-grid" id="nodes-grid"></div>
@@ -782,7 +779,7 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
   <div class="split-2">
     <section class="panel">
       <div class="panel-head">
-        <div class="panel-title"><span class="dot-accent" style="background:var(--rv);box-shadow:0 0 8px var(--rv)"></span>Event Inspector</div>
+        <div class="panel-title"><span class="dot-accent" style="background:var(--rv)"></span>Event Inspector</div>
         <span id="insp-badge" class="pill muted">click any arc or row</span>
       </div>
       <div class="inspector-body" id="inspector-body">Select an event on the swimlane diagram or in the log to inspect its full fields.</div>
@@ -790,7 +787,7 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
 
     <section class="panel">
       <div class="panel-head">
-        <div class="panel-title"><span class="dot-accent" style="background:var(--snap);box-shadow:0 0 8px var(--snap)"></span>Trace Event Stream</div>
+        <div class="panel-title"><span class="dot-accent" style="background:var(--snap)"></span>Trace Event Stream</div>
         <input id="log-filter" type="text" placeholder="filter events..." style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:3px 8px;border-radius:6px;font-family:var(--mono);font-size:11px;width:155px;" />
       </div>
       <div class="ev-log" id="ev-log"></div>
@@ -799,7 +796,7 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
 
   <section class="panel">
     <div class="panel-head">
-      <div class="panel-title"><span class="dot-accent" style="background:var(--ri);box-shadow:0 0 8px var(--ri)"></span>Linearizability Proof Timeline (Wing-Gong Per-Key Witness)</div>
+      <div class="panel-title"><span class="dot-accent" style="background:var(--ri)"></span>Linearizability Proof Timeline (Wing-Gong Per-Key Witness)</div>
       <button class="ctrl-btn jump" id="clear-highlight" type="button" style="display:none">Clear Window Highlight</button>
     </div>
     <div id="lin-banner" class="lin-banner ok"></div>
@@ -817,13 +814,13 @@ const HTML_TEMPLATE: &str = r##"<!doctype html>
 const SCENARIOS = __FAULTLINE_SCENARIOS_JSON__;
 
 const COLORS = {
-  RequestVote: "#a78bfa",
-  PreVote: "#38bdf8",
-  AppendEntries: "#34d399",
-  InstallSnapshot: "#fbbf24",
-  ReadIndex: "#22d3ee",
-  Dropped: "#f87171",
-  Corrupted: "#fb7185"
+  RequestVote: "#b4561f",
+  PreVote: "#2f6690",
+  AppendEntries: "#3c7a4b",
+  InstallSnapshot: "#b08900",
+  ReadIndex: "#4f7f8f",
+  Dropped: "#b3362b",
+  Corrupted: "#8c2f5c"
 };
 
 const appState = {
@@ -916,15 +913,15 @@ function eventColor(ev) {
   if (ev.type === "rpc_send") {
     if (ev.status === "dropped") return COLORS.Dropped;
     if (ev.status === "corrupted") return COLORS.Corrupted;
-    return COLORS[ev.family] || "#94a3b8";
+    return COLORS[ev.family] || "#6b6f73";
   }
   if (ev.type === "role_change") return ev.to === "leader" ? COLORS.AppendEntries : COLORS.RequestVote;
   if (ev.type === "partition_start" || ev.type === "partition_heal") return COLORS.Dropped;
   if (ev.type === "node_crash" || ev.type === "node_restart" || ev.type === "wal_recover") return COLORS.InstallSnapshot;
   if (ev.type === "snapshot") return COLORS.InstallSnapshot;
-  if (ev.type === "gray_start" || ev.type === "gray_end") return "#f59e0b";
+  if (ev.type === "gray_start" || ev.type === "gray_end") return "#b08900";
   if (ev.type === "client_invoke" || ev.type === "client_complete") return COLORS.ReadIndex;
-  return "#94a3b8";
+  return "#6b6f73";
 }
 
 function buildScenarioTabs() {
@@ -935,7 +932,7 @@ function buildScenarioTabs() {
     b.className = "tab-btn" + (idx === appState.scenarioIdx ? " active" : "");
     b.type = "button";
     const ok = !sc.violation && sc.linearizability.status === "linearizable";
-    const dot = `<span style="width:6px;height:6px;border-radius:50%;background:${ok ? "#10b981" : "#ef4444"}"></span>`;
+    const dot = `<span style="width:6px;height:6px;border-radius:50%;background:${ok ? "#3c7a4b" : "#b3362b"}"></span>`;
     b.innerHTML = `${dot}${escapeHtml(sc.name)}`;
     b.onclick = () => selectScenario(idx);
     host.appendChild(b);
@@ -951,7 +948,7 @@ function buildFilterChips() {
     ["AppendEntries", COLORS.AppendEntries],
     ["InstallSnapshot", COLORS.InstallSnapshot],
     ["ReadIndex", COLORS.ReadIndex],
-    ["Heartbeats", "#64748b"],
+    ["Heartbeats", "#6b6f73"],
     ["Drops", COLORS.Dropped],
     ["Corrupt", COLORS.Corrupted]
   ];
@@ -1056,7 +1053,7 @@ function renderTickMarks() {
     else if (ev.type === "role_change" && ev.to === "candidate") col = COLORS.RequestVote;
     else if (ev.type === "partition_start") col = COLORS.Dropped;
     else if (ev.type === "node_crash") col = COLORS.InstallSnapshot;
-    else if (ev.type === "snapshot") col = "#fde047";
+    else if (ev.type === "snapshot") col = "#b08900";
     if (!col) return;
     const mark = document.createElement("span");
     mark.className = "tick-mark";
@@ -1102,8 +1099,8 @@ function renderSwimlane() {
     defs.appendChild(marker);
   }
   const hatch = svgEl("pattern", { id: "crash-hatch", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
-  hatch.appendChild(svgEl("rect", { width: 8, height: 8, fill: "rgba(248,113,113,0.08)" }));
-  hatch.appendChild(svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 8, stroke: "rgba(248,113,113,0.35)", "stroke-width": 2 }));
+  hatch.appendChild(svgEl("rect", { width: 8, height: 8, fill: "rgba(179, 54, 43,0.08)" }));
+  hatch.appendChild(svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 8, stroke: "rgba(179, 54, 43,0.35)", "stroke-width": 2 }));
   defs.appendChild(hatch);
   svg.appendChild(defs);
 
@@ -1114,10 +1111,10 @@ function renderSwimlane() {
     const x2 = Math.max(x1 + 4, g.xOf(complete));
     svg.appendChild(svgEl("rect", {
       x: x1, y: 0, width: x2 - x1, height: g.height,
-      fill: "rgba(34,211,238,0.09)", stroke: "rgba(34,211,238,0.5)", "stroke-dasharray": "4 3"
+      fill: "rgba(79, 127, 143,0.09)", stroke: "rgba(79, 127, 143,0.5)", "stroke-dasharray": "4 3"
     }));
     svg.appendChild(svgEl("text", {
-      x: x1 + 4, y: 12, fill: "#67e8f9", "font-size": 9.5, "font-family": "var(--mono)"
+      x: x1 + 4, y: 12, fill: "#3f6673", "font-size": 9.5, "font-family": "var(--mono)"
     }, label));
   }
 
@@ -1127,10 +1124,10 @@ function renderSwimlane() {
     const x = g.xOf(t);
     svg.appendChild(svgEl("line", {
       x1: x, y1: g.topPad - 8, x2: x, y2: g.height - 20,
-      stroke: "rgba(148,163,184,0.08)", "stroke-width": 1
+      stroke: "rgba(40, 44, 48,0.08)", "stroke-width": 1
     }));
     svg.appendChild(svgEl("text", {
-      x, y: g.topPad - 12, fill: "#64748b", "font-size": 10,
+      x, y: g.topPad - 12, fill: "#6b6f73", "font-size": 10,
       "font-family": "var(--mono)", "text-anchor": "middle"
     }, `${t}ms`));
   }
@@ -1187,8 +1184,8 @@ function renderSwimlane() {
     const x1 = g.xOf(p.start);
     const x2 = Math.max(x1 + 4, g.xOf(p.end));
     const isAsym = p.ev.mode === "asymmetric";
-    const fill = isAsym ? "rgba(251,191,36,0.06)" : "rgba(248,113,113,0.075)";
-    const stroke = isAsym ? "rgba(251,191,36,0.38)" : "rgba(248,113,113,0.35)";
+    const fill = isAsym ? "rgba(176, 137, 0,0.06)" : "rgba(179, 54, 43,0.075)";
+    const stroke = isAsym ? "rgba(176, 137, 0,0.38)" : "rgba(179, 54, 43,0.35)";
     const rect = svgEl("rect", {
       x: x1, y: g.topPad - 4, width: x2 - x1, height: g.height - g.topPad - 18,
       fill, stroke, "stroke-width": 1, "stroke-dasharray": isAsym ? "4 3" : "none",
@@ -1202,7 +1199,7 @@ function renderSwimlane() {
     rect.onclick = () => inspectEvent(p.idx);
     svg.appendChild(rect);
     svg.appendChild(svgEl("text", {
-      x: x1 + 4, y: g.height - 8, fill: isAsym ? "#fde68a" : "#fca5a5",
+      x: x1 + 4, y: g.height - 8, fill: isAsym ? "#745a00" : "#9b2c22",
       "font-size": 9.5, "font-family": "var(--mono)"
     }, `${isAsym ? "ASYM" : "PART"} [${p.ev.groupA.join(",")}|${p.ev.groupB.join(",")}]`));
   }
@@ -1212,14 +1209,14 @@ function renderSwimlane() {
     const y = g.yOf(n);
     svg.appendChild(svgEl("line", {
       x1: g.leftPad, y1: y, x2: g.width - g.rightPad, y2: y,
-      stroke: "rgba(148,163,184,0.22)", "stroke-width": 1.2
+      stroke: "rgba(40, 44, 48,0.22)", "stroke-width": 1.2
     }));
     svg.appendChild(svgEl("rect", {
       x: 10, y: y - 12, width: 44, height: 24, rx: 6,
-      fill: "#151b26", stroke: "rgba(148,163,184,0.24)"
+      fill: "#f1f1ed", stroke: "rgba(40, 44, 48,0.24)"
     }));
     svg.appendChild(svgEl("text", {
-      x: 32, y: y + 4, fill: "#e2e8f0", "font-size": 11.5, "font-weight": 700,
+      x: 32, y: y + 4, fill: "#1d1f21", "font-size": 11.5, "font-weight": 700,
       "font-family": "var(--mono)", "text-anchor": "middle"
     }, `N${n}`));
   }
@@ -1231,11 +1228,11 @@ function renderSwimlane() {
     const x2 = Math.max(x1 + 10, g.xOf(ls.end));
     svg.appendChild(svgEl("rect", {
       x: x1, y: y - 9, width: x2 - x1, height: 18, rx: 4,
-      fill: "rgba(52,211,153,0.16)", stroke: "rgba(52,211,153,0.5)", "stroke-width": 1
+      fill: "rgba(60, 122, 75,0.16)", stroke: "rgba(60, 122, 75,0.5)", "stroke-width": 1
     }));
     if (x2 - x1 >= 26) {
       svg.appendChild(svgEl("text", {
-        x: x1 + 5, y: y - 12, fill: "#6ee7b7", "font-size": 9.5, "font-weight": 600,
+        x: x1 + 5, y: y - 12, fill: "#2c6139", "font-size": 9.5, "font-weight": 600,
         "font-family": "var(--mono)"
       }, `LDR T${ls.term}`));
     }
@@ -1248,7 +1245,7 @@ function renderSwimlane() {
     const x2 = Math.max(x1 + 10, g.xOf(gs.end));
     const r = svgEl("rect", {
       x: x1, y: y + 11, width: x2 - x1, height: 8, rx: 3,
-      fill: "rgba(245,158,11,0.22)", stroke: "rgba(245,158,11,0.65)", "stroke-dasharray": "3 2"
+      fill: "rgba(176, 137, 0,0.22)", stroke: "rgba(176, 137, 0,0.65)", "stroke-dasharray": "3 2"
     });
     r.onmousemove = (e) => showTooltip(e, `Gray Failure · N${gs.node}`, [
       `Slowdown: ${gs.ev.multiplier}x latency`,
@@ -1265,7 +1262,7 @@ function renderSwimlane() {
     const x2 = Math.max(x1 + 8, g.xOf(cs.end));
     const rect = svgEl("rect", {
       x: x1, y: y - 13, width: x2 - x1, height: 26, rx: 4,
-      fill: "url(#crash-hatch)", stroke: "rgba(248,113,113,0.65)", "stroke-width": 1.2,
+      fill: "url(#crash-hatch)", stroke: "rgba(179, 54, 43,0.65)", "stroke-width": 1.2,
       class: "marker-hit"
     });
     rect.onmousemove = (e) => showTooltip(e, `Crash / WAL Recovery · N${cs.node}`, [
@@ -1277,16 +1274,16 @@ function renderSwimlane() {
     rect.onclick = () => inspectEvent(cs.idx);
     svg.appendChild(rect);
     svg.appendChild(svgEl("text", {
-      x: (x1 + x2) / 2, y: y + 4, fill: "#fca5a5", "font-size": 9.5,
+      x: (x1 + x2) / 2, y: y + 4, fill: "#9b2c22", "font-size": 9.5,
       "font-family": "var(--mono)", "text-anchor": "middle", "font-weight": 700
     }, x2 - x1 > 58 ? "CRASHED" : "X"));
     if (cs.restartEv && cs.restartEv.truncatedBytes > 0) {
       svg.appendChild(svgEl("rect", {
         x: x2 - 4, y: y - 28, width: 66, height: 14, rx: 3,
-        fill: "rgba(251,191,36,0.2)", stroke: "rgba(251,191,36,0.6)"
+        fill: "rgba(176, 137, 0,0.2)", stroke: "rgba(176, 137, 0,0.6)"
       }));
       svg.appendChild(svgEl("text", {
-        x: x2 + 29, y: y - 18, fill: "#fde68a", "font-size": 8.5,
+        x: x2 + 29, y: y - 18, fill: "#745a00", "font-size": 8.5,
         "font-family": "var(--mono)", "text-anchor": "middle"
       }, `WAL -${cs.restartEv.truncatedBytes}B`));
     }
@@ -1307,7 +1304,7 @@ function renderSwimlane() {
     const y2 = g.yOf(ev.to);
     const isDrop = ev.status === "dropped";
     const isCorr = ev.status === "corrupted";
-    const color = isDrop ? COLORS.Dropped : isCorr ? COLORS.Corrupted : (COLORS[ev.family] || "#94a3b8");
+    const color = isDrop ? COLORS.Dropped : isCorr ? COLORS.Corrupted : (COLORS[ev.family] || "#6b6f73");
     const markerKey = isDrop ? "Dropped" : isCorr ? "Corrupted" : ev.family;
     const isSelected = appState.selectedEventIdx === i;
 
@@ -1344,8 +1341,8 @@ function renderSwimlane() {
     } else if (isCorr) {
       const mx = (x1 + x2) / 2;
       const my = (y1 + y2) / 2;
-      svg.appendChild(svgEl("circle", { cx: mx, cy: my, r: 5.5, fill: "#280b14", stroke: COLORS.Corrupted, "stroke-width": 1.2, "pointer-events": "none" }));
-      svg.appendChild(svgEl("text", { x: mx, y: my + 3, fill: "#fda4af", "font-size": 8, "font-weight": 800, "text-anchor": "middle", "pointer-events": "none" }, "!"));
+      svg.appendChild(svgEl("circle", { cx: mx, cy: my, r: 5.5, fill: "#ffffff", stroke: COLORS.Corrupted, "stroke-width": 1.2, "pointer-events": "none" }));
+      svg.appendChild(svgEl("text", { x: mx, y: my + 3, fill: "#8c2f5c", "font-size": 8, "font-weight": 800, "text-anchor": "middle", "pointer-events": "none" }, "!"));
     }
   }
 
@@ -1357,8 +1354,8 @@ function renderSwimlane() {
     const y = g.yOf(ev.node);
     const d = svgEl("polygon", {
       points: `${x},${y - 7} ${x + 7},${y} ${x},${y + 7} ${x - 7},${y}`,
-      fill: ev.installed ? "#fb923c" : COLORS.InstallSnapshot,
-      stroke: "#0a0d14", "stroke-width": 1.4, class: "marker-hit"
+      fill: ev.installed ? "#b4561f" : COLORS.InstallSnapshot,
+      stroke: "#fbfbf9", "stroke-width": 1.4, class: "marker-hit"
     });
     d.onmousemove = (e) => showTooltip(e, `${ev.installed ? "InstallSnapshot" : "Snapshot Taken"} · N${ev.node}`, [
       `Time: ${ev.t}ms`,
@@ -1376,7 +1373,7 @@ function renderSwimlane() {
   const px = g.xOf(curEv ? curEv.t : 0);
   svg.appendChild(svgEl("line", {
     id: "playhead-line", x1: px, y1: g.topPad - 10, x2: px, y2: g.height - 18,
-    stroke: "#38bdf8", "stroke-width": 1.8, "stroke-dasharray": "4 2", "pointer-events": "none"
+    stroke: "#2f6690", "stroke-width": 1.8, "stroke-dasharray": "4 2", "pointer-events": "none"
   }));
 }
 
@@ -1450,7 +1447,7 @@ function renderScrubberFrame() {
           <div class="ns-cell"><span>VOTE</span><b>${sn.votedFor === null ? "-" : "N" + sn.votedFor}</b></div>
         </div>
         <div class="quorum-row">
-          <span style="color:${!sn.alive ? "#fca5a5" : hasQuorum ? "#6ee7b7" : "#fde68a"}">
+          <span style="color:${!sn.alive ? "#9b2c22" : hasQuorum ? "#2c6139" : "#745a00"}">
             ${!sn.alive ? "OFFLINE" : hasQuorum ? `QUORUM ${sn.reachable.length}/${sc.nodes}` : `ISOLATED ${sn.reachable.length}/${sc.nodes}`}
           </span>
           <span class="peer-dots">${dots}</span>
@@ -1551,7 +1548,7 @@ function renderLinearizability() {
   if (keys.length === 0) {
     svg.setAttribute("width", 600);
     svg.setAttribute("height", 60);
-    svg.appendChild(svgEl("text", { x: 20, y: 34, fill: "#64748b", "font-family": "var(--mono)", "font-size": 12 }, "No KV client operations recorded."));
+    svg.appendChild(svgEl("text", { x: 20, y: 34, fill: "#6b6f73", "font-family": "var(--mono)", "font-size": 12 }, "No KV client operations recorded."));
     return;
   }
 
@@ -1578,15 +1575,15 @@ function renderLinearizability() {
   const step = chooseTickStep(maxT);
   for (let t = 0; t <= maxT; t += step) {
     const x = xOf(t);
-    svg.appendChild(svgEl("line", { x1: x, y1: 18, x2: x, y2: totalH - 6, stroke: "rgba(148,163,184,0.08)" }));
-    svg.appendChild(svgEl("text", { x, y: 12, fill: "#64748b", "font-size": 9.5, "font-family": "var(--mono)", "text-anchor": "middle" }, `${t}ms`));
+    svg.appendChild(svgEl("line", { x1: x, y1: 18, x2: x, y2: totalH - 6, stroke: "rgba(40, 44, 48,0.08)" }));
+    svg.appendChild(svgEl("text", { x, y: 12, fill: "#6b6f73", "font-size": 9.5, "font-family": "var(--mono)", "text-anchor": "middle" }, `${t}ms`));
   }
 
   let y = 26;
   for (const k of keys) {
     const list = byKey.get(k).slice().sort((a, b) => a.invoke - b.invoke || a.id - b.id);
-    svg.appendChild(svgEl("rect", { x: 8, y: y - 2, width: width - 16, height: keyHeaderH - 2, rx: 4, fill: "rgba(21,27,38,0.85)" }));
-    svg.appendChild(svgEl("text", { x: 16, y: y + 12, fill: "#38bdf8", "font-size": 11, "font-weight": 700, "font-family": "var(--mono)" }, `key: "${k}" (${list.length} ops)`));
+    svg.appendChild(svgEl("rect", { x: 8, y: y - 2, width: width - 16, height: keyHeaderH - 2, rx: 4, fill: "rgba(241, 241, 237,0.85)" }));
+    svg.appendChild(svgEl("text", { x: 16, y: y + 12, fill: "#2f6690", "font-size": 11, "font-weight": 700, "font-family": "var(--mono)" }, `key: "${k}" (${list.length} ops)`));
     y += keyHeaderH;
 
     // Witness sequence polyline behind bars.
@@ -1597,7 +1594,7 @@ function renderLinearizability() {
     if (pts.length > 1) {
       svg.appendChild(svgEl("polyline", {
         points: pts.map((p) => `${xOf(p.w.t).toFixed(1)},${p.ry}`).join(" "),
-        fill: "none", stroke: "rgba(34,211,238,0.32)", "stroke-width": 1.3, "stroke-dasharray": "3 2"
+        fill: "none", stroke: "rgba(79, 127, 143,0.32)", "stroke-width": 1.3, "stroke-dasharray": "3 2"
       }));
     }
 
@@ -1611,7 +1608,7 @@ function renderLinearizability() {
       const col = isBad ? COLORS.Dropped : op.label.startsWith("GET") ? COLORS.ReadIndex : op.label.startsWith("CAS") ? COLORS.RequestVote : op.label.startsWith("DEL") ? COLORS.InstallSnapshot : COLORS.AppendEntries;
 
       const grp = svgEl("g", { class: "lin-op" });
-      grp.appendChild(svgEl("text", { x: 14, y: ry + 15, fill: "#8a97ae", "font-size": 10, "font-family": "var(--mono)" }, `C${op.clientId} #${op.id}`));
+      grp.appendChild(svgEl("text", { x: 14, y: ry + 15, fill: "#5c6064", "font-size": 10, "font-family": "var(--mono)" }, `C${op.clientId} #${op.id}`));
       grp.appendChild(svgEl("rect", {
         x: x1, y: ry + 3, width: x2 - x1, height: 17, rx: 5,
         fill: col, "fill-opacity": isBad ? 0.28 : 0.16,
@@ -1621,7 +1618,7 @@ function renderLinearizability() {
       const txt = `${op.label}${op.result ? " -> " + op.result : " (open)"}`;
       const tx = x2 + 6 < width - 120 ? x2 + 6 : Math.max(leftPad + 4, x1 - 4);
       const anchor = x2 + 6 < width - 120 ? "start" : "end";
-      grp.appendChild(svgEl("text", { x: tx, y: ry + 15, fill: isBad ? "#fca5a5" : "#cbd5e1", "font-size": 9.8, "font-family": "var(--mono)", "text-anchor": anchor }, txt));
+      grp.appendChild(svgEl("text", { x: tx, y: ry + 15, fill: isBad ? "#9b2c22" : "#44484c", "font-size": 9.8, "font-family": "var(--mono)", "text-anchor": anchor }, txt));
       if (w) {
         const wx = xOf(w.t);
         grp.appendChild(svgEl("circle", { cx: wx, cy: ry + 11.5, r: 4, fill: "#fff", stroke: col, "stroke-width": 2 }));

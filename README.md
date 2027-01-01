@@ -30,7 +30,7 @@ Read the full design breakdown in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 - **Pure Deterministic Raft Engine (`src/raft.rs`)**: Leader election, `PreVote`, `AppendEntries` with `(conflict_term, conflict_index)` fast backup, current-term commit rule, `InstallSnapshot` compaction, `ReadIndex` linearizable reads, and `(client_id, seq)` idempotency deduplication across `Put`, `Get`, `Delete`, and atomic `Cas`.
 - **Crash-Consistent WAL (`src/wal.rs`)**: Binary framing with real **CRC32-IEEE** checksums, explicit `fsync` durability boundary, torn-write truncation recovery, and header/payload/CRC bit-flip detection.
-- **Discrete-Event Fault Simulator (`src/sim.rs`)**: Symmetric/asymmetric partitions, packet drops, duplication, reordering, gray slow nodes, wire corruption, and crashes — all reproducible from a single integer seed with byte-identical trace hashes.
+- **Discrete-Event Fault Simulator (`src/sim.rs`)**: Symmetric/asymmetric partitions, packet drops, duplication, reordering, gray slow nodes, wire corruption, and crashes, all reproducible from a single integer seed with byte-identical trace hashes.
 - **Exact Linearizability Verifier (`src/linearizability.rs`)**: Per-key decomposed Wing-Gong backtracking search with memoization and step-budget guard, outputting explicit linearization witness points inside every `[invoke, complete]` interval.
 - **Built-in Bug Ablations (`verify-bug`)**: Proves the checker isn't rubber-stamping results by disabling `ReadIndex` (stale read) and client idempotency (duplicate `Cas`) and catching both violations deterministically.
 - **Self-Contained Time-Travel Explorer (`src/report.rs`)**: Space-time SVG swimlane diagram, RPC arc filters, partition/crash shading, play/pause/step-back scrubber, live per-node KV & quorum inspector, and linearizability witness timeline.
@@ -104,9 +104,9 @@ verify-bug summary: PASS (2/2 intentional bugs caught, 2/2 controls linearizable
 
 ### Curated Scenarios Embedded in `docs/demo.html`
 
-- **Split-Brain Partition & Heal** (`seed=2026`) — minority/majority isolation, PreVote protection, leader failover, heal reconciliation.
-- **Cascading Crash & Torn WAL** (`seed=7331`) — repeated power-loss restarts recovering 29 B of torn trailing WAL frames with zero silent corruption.
-- **Snapshot Compaction Storm** (`seed=4242`) — partitioned follower catches up across 4 snapshots via `InstallSnapshot` while preserving client sessions.
+- **Split-Brain Partition & Heal** (`seed=2026`): minority/majority isolation, PreVote protection, leader failover, heal reconciliation.
+- **Cascading Crash & Torn WAL** (`seed=7331`): repeated power-loss restarts recovering 29 B of torn trailing WAL frames with zero silent corruption.
+- **Snapshot Compaction Storm** (`seed=4242`): partitioned follower catches up across 4 snapshots via `InstallSnapshot` while preserving client sessions.
 
 ## Repository Layout
 
@@ -130,4 +130,4 @@ docs/
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE).
